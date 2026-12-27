@@ -35,4 +35,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: AutoDuty-build
-          path: AutoDuty/bin/Release/AutoDuty/latest.zip
+          path: AutoDuty/latest.zip
