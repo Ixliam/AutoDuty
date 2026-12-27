@@ -1,38 +1,38 @@
 name: Build AutoDuty
 
 on:
-  push:
-    branches: [ master ]
   workflow_dispatch:
+  push:
+    branches: [ master, main ]
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      DALAMUD_HOME: /tmp/dalamud
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           submodules: true
 
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
 
       - name: Download Dalamud
         run: |
-          wget https://goatcorp.github.io/dalamud-distrib/latest.zip -O ${{ env.DALAMUD_HOME }}.zip
-          unzip ${{ env.DALAMUD_HOME }}.zip -d ${{ env.DALAMUD_HOME }}
+          mkdir -p /tmp/dalamud
+          wget https://goatcorp.github.io/dalamud-distrib/latest.zip -O /tmp/dalamud.zip
+          unzip /tmp/dalamud.zip -d /tmp/dalamud
+          echo "DALAMUD_HOME=/tmp/dalamud" >> $GITHUB_ENV
 
-      - name: Restore & Build
+      - name: Build
         run: |
           dotnet restore
           dotnet build --configuration Release AutoDuty/AutoDuty.csproj
 
-      - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+      - name: List output
+        run: find AutoDuty/bin -type f | head -50
+
+      - uses: actions/upload-artifact@v4
         with:
           name: AutoDuty-build
-          path: AutoDuty/latest.zip
+          path: AutoDuty/bin/Release/**
